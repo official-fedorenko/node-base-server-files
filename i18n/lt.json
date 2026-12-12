@@ -1,0 +1,12 @@
+{
+  "files.title": "Failai", "files.nav.files": "Failai", "files.nav.admin": "Administravimas", "files.nav.logout": "Atsijungti",
+  "files.upload": "Įkelti", "files.max_size": "Didžiausias failo dydis: {size}.", "files.all": "Rodyti visus failus", "files.mine": "Rodyti mano failus",
+  "files.col.name": "Pavadinimas", "files.col.size": "Dydis", "files.col.owner": "Savininkas", "files.col.created": "Įkeltas", "files.col.access": "Prieiga",
+  "files.empty": "Failų dar nėra.", "files.delete": "Ištrinti", "files.share": "Suteikti prieigą", "files.unshare": "Atšaukti prieigą", "files.share.placeholder": "prisijungimo vardas",
+  "files.msg.uploaded": "Failas įkeltas.", "files.msg.deleted": "Failas ištrintas.", "files.msg.shared": "Prieiga suteikta.", "files.msg.unshared": "Prieiga atšaukta.",
+  "files.msg.not_found": "Failas nerastas.", "files.msg.forbidden": "Su šiuo failu to daryti negalima.", "files.msg.no_file": "Pirmiausia pasirinkite failą.",
+  "files.msg.too_large": "Failas per didelis.", "files.msg.bad_request": "Užklausos apdoroti nepavyko.", "files.msg.too_many_files": "Vienu metu galima įkelti tik vieną failą.",
+  "files.msg.user_not_found": "Tokio vartotojo nėra.", "files.msg.self_share": "Savininkas jau turi prieigą.", "files.msg.too_many_shares": "Failas jau prieinamas didžiausiam vartotojų skaičiui.",
+  "files.msg.not_multipart": "Įkėlimo forma neteisinga.",
+  "files.msg.quota": "Viršyta saugyklos kvota.", "files.msg.busy": "Per daug vienu metu vykstančių įkėlimų, bandykite vėliau."
+}

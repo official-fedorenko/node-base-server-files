@@ -1,0 +1,12 @@
+{
+  "files.title": "Files", "files.nav.files": "Files", "files.nav.admin": "Admin", "files.nav.logout": "Sign out",
+  "files.upload": "Upload", "files.max_size": "Maximum file size: {size}.", "files.all": "Show all files", "files.mine": "Show my files",
+  "files.col.name": "Name", "files.col.size": "Size", "files.col.owner": "Owner", "files.col.created": "Uploaded", "files.col.access": "Shared with",
+  "files.empty": "No files yet.", "files.delete": "Delete", "files.share": "Share", "files.unshare": "Stop sharing", "files.share.placeholder": "login",
+  "files.msg.uploaded": "File uploaded.", "files.msg.deleted": "File deleted.", "files.msg.shared": "Access granted.", "files.msg.unshared": "Access removed.",
+  "files.msg.not_found": "File not found.", "files.msg.forbidden": "You cannot do this with this file.", "files.msg.no_file": "Choose a file first.",
+  "files.msg.too_large": "The file is too large.", "files.msg.bad_request": "The request could not be processed.", "files.msg.too_many_files": "Only one file can be uploaded at a time.",
+  "files.msg.user_not_found": "No user with this login.", "files.msg.self_share": "The owner already has access.", "files.msg.too_many_shares": "This file is already shared with the maximum number of users.",
+  "files.msg.not_multipart": "The upload form is invalid.",
+  "files.msg.quota": "Your storage quota is exceeded.", "files.msg.busy": "Too many uploads at once, try again in a moment."
+}

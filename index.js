@@ -27,7 +27,6 @@ const TEXT = {
   quota: 'The storage quota is exceeded', busy: 'Too many uploads in progress',
 };
 const OK_CODES = ['uploaded', 'deleted', 'shared', 'unshared'];
-const MESSAGES = new Set([...Object.keys(STATUS), ...OK_CODES]);
 
 class Refusal extends Error {
   constructor(code) { super(TEXT[code]); this.code = code; this.status = STATUS[code]; }
@@ -251,7 +250,8 @@ export default async function register(app) {
       code = err.code;
       res.setHeader('Connection', 'close'); // an upload may have been refused while the browser is still sending
     }
-    res.redirect(`/files?msg=${code}`, 303);
+    res.flash(OK_CODES.includes(code) ? 'ok' : 'error', `files.msg.${code}`);
+    res.redirect('/files', 303);
   };
 
   router.post('/files', form('uploaded', (req) => receiveUpload(req, req.user)), { ...ui, bodyLimit: HARD_MAX_SIZE + BODY_OVERHEAD });
@@ -271,14 +271,10 @@ export default async function register(app) {
       const list = shares.get(f.id) ?? [];
       return { id: f.id, name: f.name, size: fmtSize(f.size), created: fmtDate(f.created_at), owner: f.owner_login ?? '', manage, shares: list.map((s) => ({ ...s, fileId: f.id })) };
     });
-    const code = MESSAGES.has(req.query.msg) ? req.query.msg : null;
     return app.render(req, res, 'files/index', {
       title: app.t(req.lang, 'files.title'),
       files, page, prev: page - 1, next: page + 1, hasPrev: page > 1, hasNext: rows.length > PAGE,
       isAdmin, all, maxSize: fmtSize(await maxSize(sqlite)),
-      message: code ? app.t(req.lang, `files.msg.${code}`) : '',
-      messageOk: code !== null && OK_CODES.includes(code),
-      messageBad: code !== null && !OK_CODES.includes(code),
     });
   }, ui);
 }

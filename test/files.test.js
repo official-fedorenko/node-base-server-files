@@ -65,6 +65,14 @@ function request(path, { method = 'GET', cookie, headers = {}, body } = {}) {
     req.end(body);
   });
 }
+const flashCookie = (r) => (r.headers['set-cookie'] ?? []).find((c) => c.startsWith('flash='))?.split(';')[0];
+/** Follows a redirect with its flash cookie and returns the page; the toast text is in its HTML. */
+const follow = async (r, cookie) => {
+  const f = flashCookie(r);
+  assert.ok(f, 'the redirect sets a flash cookie');
+  return request(r.headers.location, { cookie: `${cookie}; ${f}` });
+};
+const toast = (page, type, text) => assert.match(page.text, new RegExp(`class="toast ${type}"[^]*?${text}`));
 const json = (r) => JSON.parse(r.text);
 const jsonCall = (path, { method = 'GET', cookie, data } = {}) => request(path, {
   method, cookie, ...(data === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
@@ -309,11 +317,11 @@ test('the web page: upload form, list with escaping, messages, share and delete 
   const evil = '<img src=x onerror=alert(1)>.txt';
   const r = await upload(alice, { filename: evil, body: 'ui' }, '/files');
   assert.equal(r.status, 303);
-  assert.equal(r.headers.location, '/files?msg=uploaded');
+  assert.equal(r.headers.location, '/files');
 
-  const page = await request('/files?msg=uploaded', { cookie: alice });
+  const page = await follow(r, alice);
   assert.equal(page.status, 200);
-  assert.match(page.text, /File uploaded\./);
+  toast(page, 'ok', 'File uploaded');
   assert.ok(page.text.includes('&lt;img src=x onerror=alert(1)&gt;.txt'), 'the name is escaped');
   assert.ok(!page.text.includes('<img src=x'));
   assert.match(page.headers['cache-control'], /no-store/);
@@ -321,22 +329,25 @@ test('the web page: upload form, list with escaping, messages, share and delete 
   const id = (await db.sqlite.get("SELECT id FROM files WHERE name LIKE '%onerror%' ORDER BY created_at DESC")).id;
   assert.match(page.text, new RegExp(`/files/${id}/delete`));
 
-  const ruPage = await request('/files?msg=bogus', { cookie: alice });
-  assert.ok(!/role="status"/.test(ruPage.text), 'an unknown message code shows nothing');
+  for (const old of ['/files?msg=uploaded', '/files?msg=bogus']) {
+    assert.doesNotMatch((await request(old, { cookie: alice })).text, /class="toast/, 'an old ?msg= URL shows nothing');
+  }
 
   const form = (path, cookie, fields) => request(path, { method: 'POST', cookie, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString() });
-  assert.equal((await form(`/files/${id}/share`, alice, { login: 'bob' })).headers.location, '/files?msg=shared');
-  assert.equal((await form(`/files/${id}/share`, alice, { login: 'ghost' })).headers.location, '/files?msg=user_not_found');
+  const expectFlash = async (r, cookie, type, text) => { assert.equal(r.headers.location, '/files'); toast(await follow(r, cookie), type, text); };
+  await expectFlash(await form(`/files/${id}/share`, alice, { login: 'bob' }), alice, 'ok', 'Access granted');
+  await expectFlash(await form(`/files/${id}/share`, alice, { login: 'ghost' }), alice, 'error', 'No user with this login');
   const bobPage = await request('/files', { cookie: bob });
   assert.ok(bobPage.text.includes('&lt;img src=x'), 'the recipient sees the file');
   assert.ok(!bobPage.text.includes(`/files/${id}/delete`), 'but gets no delete button');
-  assert.equal((await form(`/files/${id}/delete`, bob, {})).headers.location, '/files?msg=forbidden');
-  assert.equal((await form(`/files/${id}/unshare`, alice, { user_id: String(await uid('bob')) })).headers.location, '/files?msg=unshared');
-  assert.equal((await form(`/files/${id}/delete`, alice, {})).headers.location, '/files?msg=deleted');
+  await expectFlash(await form(`/files/${id}/delete`, bob, {}), bob, 'error', 'You cannot do this');
+  await expectFlash(await form(`/files/${id}/unshare`, alice, { user_id: String(await uid('bob')) }), alice, 'ok', 'Access removed');
+  await expectFlash(await form(`/files/${id}/delete`, alice, {}), alice, 'ok', 'File deleted');
   assert.ok(!stored().includes(id));
 
   const empty = await upload(alice, { filename: '', type: 'application/octet-stream', body: '' }, '/files');
-  assert.equal(empty.headers.location, '/files?msg=no_file');
+  assert.equal(empty.headers.location, '/files');
+  toast(await follow(empty, alice), 'error', 'Choose a file first');
 });
 
 test('the page is localized', async () => {
@@ -409,7 +420,8 @@ test('a large refused upload still delivers the status to the client (no connect
     const api = await request('/api/files', { method: 'POST', cookie: alice, headers: { 'Content-Type': 'multipart/form-data; boundary=' + B, 'Content-Length': big.length }, body: big });
     assert.equal(api.status, 413);
     const ui = await request('/files', { method: 'POST', cookie: alice, headers: { 'Content-Type': 'multipart/form-data; boundary=' + B, 'Content-Length': big.length }, body: big });
-    assert.equal(ui.headers.location, '/files?msg=too_large');
+    assert.equal(ui.headers.location, '/files');
+    toast(await follow(ui, alice), 'error', 'too large');
   } finally {
     await setting('52428800');
   }

@@ -4,7 +4,6 @@
 {{#if isAdmin}}<a href="/admin">{{t 'files.nav.admin'}}</a>{{/if}}
 <form method="post" action="/logout" style="display:inline"><button type="submit">{{t 'files.nav.logout'}}</button></form>
 </nav>
-{{#if message}}<p class="{{#if messageOk}}ok{{/if}}{{#if messageBad}}error{{/if}}" role="status">{{message}}</p>{{/if}}
 <h1>{{t 'files.title'}}</h1>
 
 <form method="post" action="/files" enctype="multipart/form-data">

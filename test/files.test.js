@@ -23,7 +23,7 @@ const cap = { write: () => true };
 
 before(async () => {
   root = mkdtempSync(join(tmpdir(), 'nbs-files-'));
-  for (const d of ['views', 'public', 'i18n']) cpSync(join(REPO, d), join(root, d), { recursive: true });
+  for (const d of ['views', 'public', 'i18n', 'packs', 'themes']) cpSync(join(REPO, d), join(root, d), { recursive: true });
   cpSync(join(REPO, 'modules', 'auth'), join(root, 'modules', 'auth'), { recursive: true });
   cpSync(join(REPO, 'modules', 'admin'), join(root, 'modules', 'admin'), { recursive: true });
   cpSync(MODULE, join(root, 'modules', 'files'), { recursive: true, filter: (src) => !/[\\/]test([\\/]|$)/.test(src) });
